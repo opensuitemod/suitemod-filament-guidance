@@ -1,0 +1,3 @@
+providers:
+  - OpenSuiteMod\FilamentGuidance\FilamentGuidanceServiceProvider
+  - OpenSuiteMod\FilamentGuidance\Tests\Demo\InventoryPanel

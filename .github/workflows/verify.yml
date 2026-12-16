@@ -1,0 +1,62 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  php85:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: guidance
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: opensuitemod/suitemod-php-quality
+          ref: 695ce8abe5734d70adaa42fe063d5eedd395839c
+          path: quality
+          persist-credentials: false
+      - run: python3 quality/check-test-layout.py guidance
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_sqlite, zip
+          coverage: pcov
+      - run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: guidance
+      - name: Run PHPUnit with line coverage
+        working-directory: guidance
+        run: composer test -- --fail-on-skipped --coverage-text --coverage-clover coverage/clover.xml --coverage-html coverage/html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: php-coverage-${{ github.sha }}
+          path: guidance/coverage/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check bundled tour assets and run the count sheet
+        working-directory: guidance
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          git diff --exit-code -- resources/driver
+          vendor/bin/testbench guidance:check --strict
+          npx playwright install --with-deps chromium firefox webkit --only-shell
+          npm run test:browser -- --browser=all
+
+  php86:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: ghcr.io/opensuitemod/suitemod-php-runtime-development:v1.0.0@sha256:c91d97df8af0a8233d1b6c5c9e745c15191665c5cba77c9fa29344e12fcfd2ba
+    env:
+      APP_ENV: testing
+      COMPOSER_ROOT_VERSION: dev-main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer audit --locked
+      - run: composer test -- --fail-on-skipped

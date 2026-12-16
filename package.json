@@ -1,0 +1,14 @@
+{
+    "name": "suitemod-filament-guidance",
+    "private": true,
+    "scripts": {
+        "build": "node scripts/copy-driver.mjs",
+        "test:browser": "playwright test"
+    },
+    "dependencies": {
+        "driver.js": "1.14.0"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.65.2"
+    }
+}
