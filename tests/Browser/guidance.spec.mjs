@@ -90,6 +90,8 @@ test('an unavailable control disappears from the list and the tour', async ({ pa
 
 async function startStockReview(page) {
     await page.goto('/inventory/stock-review')
+    // The trigger is server-rendered before the lazy drawer listens for guide-opened.
+    await page.locator('.smh-restore:not([x-cloak])').waitFor({ state: 'attached' })
     await page.getByRole('button', { name: 'Help: Count stock' }).click()
     await expect(page.getByRole('button', { name: 'Start guided tour' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Check the label' })).toHaveCount(0)
@@ -236,4 +238,19 @@ test('checklist progress survives a reload and a search for another guide', asyn
     await page.getByRole('button', { name: 'Clear search' }).click()
     await expect(check).toBeChecked()
     await expect(page.getByRole('checkbox', { name: 'Review differences' })).not.toBeChecked()
+})
+
+test('the stockroom review compares the entered count against the latest balance', async ({ page }) => {
+    await page.goto('/inventory')
+    await expect(page.getByText('TR-2081', { exact: true }).first()).toBeVisible()
+    const units = page.getByRole('spinbutton', { name: 'Units counted' })
+    const review = page.getByRole('button', { name: 'Review count' })
+    await units.fill('27')
+    await review.click()
+    await expect(page.getByText('27 counted · Difference from 24 units: +3')).toBeVisible()
+    await units.fill('23')
+    await review.click()
+    await expect(page.getByText('23 counted · Difference from 24 units: -1')).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('Last review · Practice only')).toHaveCount(0)
 })

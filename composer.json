@@ -1,6 +1,6 @@
 {
     "name": "opensuitemod/suitemod-filament-guidance",
-    "description": "Contextual help, guided tours, checklists and release notes for Filament panels.",
+    "description": "Contextual Markdown help, interactive tours, searchable guides, checklists, release notes and workflow checks for Filament 5.",
     "type": "library",
     "keywords": ["filament", "laravel", "help-center", "documentation", "changelog", "guided-tours", "mcp"],
     "license": "MIT",
