@@ -86,6 +86,8 @@ try {
     await still.goto(baseURL + '/help?guide=count', { waitUntil: 'networkidle' })
     await still.getByRole('checkbox', { name: 'Check the shelf label' }).check()
     await expect(still.getByText('1/3', { exact: true })).toBeVisible()
+    // Checking the task scrolls the sticky navigation down the full-page capture.
+    await still.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
     await still.screenshot({ path: dir + '/help-center.png', fullPage: true })
     const encode = (input, ...args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, ...args])
     encode(file, '-ss', '0.56', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dir + '/stockroom.mp4')
