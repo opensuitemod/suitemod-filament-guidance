@@ -1,17 +1,40 @@
 # Suitemod Filament Guidance
 
-Give people help while they work in a Filament 5 panel. A button beside the
-page heading opens the relevant Markdown guide without leaving a form.
-Users can follow a guided tour across pages or highlight a single control. The
-Help Center adds search and checklists. What's New collects release notes
-from the modules installed in that panel.
+[![Latest stable version](https://img.shields.io/packagist/v/opensuitemod/suitemod-filament-guidance.svg)](https://packagist.org/packages/opensuitemod/suitemod-filament-guidance)
+[![Verify](https://github.com/opensuitemod/suitemod-filament-guidance/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/opensuitemod/suitemod-filament-guidance/actions/workflows/verify.yml)
+[![PHP line coverage](docs/images/coverage.svg)](#development-and-verification)
+[![License](https://img.shields.io/packagist/l/opensuitemod/suitemod-filament-guidance.svg)](LICENSE)
 
-![An editable count sheet with a guide docked beside it](docs/images/guide-drawer.png)
+Add contextual Markdown help, interactive tours and a searchable Help Center
+to Filament 5. Users can keep editing a form while they read its guide.
+Publish release notes by module and check for missing instructions in CI.
 
-Each module supplies its own files and access rules. Guidance checks the
-current user before loading an article, including when someone reopens a
-drawer or follows a bookmark. No documentation server, content tables or
-other Suitemod packages are required. Database notifications are optional.
+[Install](#install) · [Try the demo](#try-the-demo) · [Documentation](docs/index.md) · [Examples](#examples)
+
+![Stockroom walkthrough from opening Help to reviewing a three-roll difference](docs/images/stockroom.gif)
+
+[Open the video](https://github.com/opensuitemod/suitemod-filament-guidance/blob/main/docs/images/stockroom.mp4) · [View a full-size screenshot](docs/images/guide-drawer.png)
+
+## Capabilities
+
+| Feature | What you can do |
+| --- | --- |
+| [Contextual help](docs/guides.md) | Match a guide to a named route. Dock it beside a form or open it as a dialog on small screens. |
+| [Field highlights](docs/guides.md#guide-users-through-a-page) | Point out a field, column or action from a guide and return to the same place in the article. |
+| [Interactive tours](docs/guides.md#guide-users-through-a-page) | Walk through tabs, modals, wizard steps and pages. Pause and resume without clearing edits. |
+| [Input checks](docs/guides.md#follow-a-user-action) | Wait for a valid quantity or a user action before moving on. |
+| [Help Center](docs/guides.md#search-and-navigation) | Search guides and check off tasks. A reader can return to their checklist after a reload. |
+| [Access rules](docs/guides.md#enforce-visibility) | Choose visible content by panel, tenant and reader. Recheck access when someone follows a bookmark. |
+| [Guide generation](docs/coverage.md) | Create the Markdown file and PHP provider for a page with `php artisan make:guide`. |
+| [Module guides](docs/guides.md#combine-modules) | Register each module’s providers independently. Limit access to a whole group of guides. |
+| [Workflow coverage](docs/coverage.md) | Declare tasks independently of articles. Fail CI when a required section disappears. |
+| [Release notes](docs/releases.md) | Combine dated announcements from multiple modules in What's New. |
+| [Notifications](docs/releases.md#enable-notifications-only-when-needed) | Optionally deliver the latest visible update through Laravel database notifications on selected panel routes. |
+| [Read-only MCP](docs/mcp.md) | Let an authorized client search and fetch guides using the panel's visibility rules. |
+
+No other Suitemod packages or hosted documentation service are required.
+The [interface](docs/index.md#language-and-appearance) supports dark mode,
+English and Spanish. Your application supplies the guides and their translations.
 
 ## Install
 
@@ -65,18 +88,65 @@ Open the full guide in a new tab to try the checklist, or search for
 `label leading` to find the barcode instructions. Open **What's New**
 from the user menu.
 
+The stockroom includes a movement history. Trace transfer TR-2081 from
+30 rolls to 24, count 27 rolls and review the difference of +3.
+Open **Trace a transfer** or **Request a recount** in the Help Center
+to see the follow-up procedures.
+
 The local Testbench demo uses a fictional user. It has no login or inventory
 database. Keep it on loopback and stop it with Ctrl+C. To ask about the
 fictional stock count from a local client, [start the optional MCP demo](docs/mcp.md#try-the-stockroom-demo-locally).
 
-## Use in an application
+## Examples
 
-- [Install and register a panel](docs/index.md) with Laravel 13 and Livewire 4.
-- [Connect a page and enforce visibility](docs/guides.md) with a guide provider.
-- [Add an optional tour](docs/guides.md#guide-users-through-a-page) using Filament component names.
-- [Generate a guide and check coverage](docs/coverage.md) with `make:guide` and `guidance:check`.
-- [Connect ChatGPT or Claude](docs/mcp.md) with an optional read-only Laravel MCP server.
-- [Add release notes and optional notifications](docs/releases.md).
+### Create help for a count sheet
+
+Use a real route from `php artisan route:list`. The example uses an Inventory panel.
+
+```sh
+php artisan make:guide count-stock --title="Count stock" --route=filament.inventory.pages.count-sheet
+```
+
+Write the procedure in `resources/documentation/count-stock.md`. Set the
+audience and access rules in `app/Help/CountStockGuide.php`. Register the
+generated provider on the panel's existing plugin instance.
+
+```php
+use App\Help\CountStockGuide;
+use OpenSuiteMod\FilamentGuidance\FilamentGuidancePlugin;
+
+$panel->plugin(FilamentGuidancePlugin::make()
+    ->providers([CountStockGuide::class])
+    ->tours()
+    ->workflows([
+        'filament.inventory.pages.count-sheet' => ['Record the quantity', 'If the numbers differ'],
+    ]));
+```
+
+Add those two headings and their instructions, then run
+`php artisan guidance:check --panel=inventory --strict`. Remove one heading
+to see the check fail. It checks the declared structure. A reviewer still
+needs to verify the instructions. [Full example](docs/coverage.md).
+
+### Wait for a valid quantity
+
+In the guide's `tours` argument, target the Filament field by its name.
+Import `OpenSuiteMod\FilamentGuidance\Support\GuideStep`.
+
+```php
+tours: [
+    'filament.inventory.pages.count-sheet' => [
+        new GuideStep('field:quantity', 'Enter the count',
+            'Count individual rolls, including loose ones.', advanceOn: 'valid'),
+        new GuideStep('action:review', 'Review the difference',
+            'Compare your total with the number on record.'),
+    ],
+],
+```
+
+See the [working inventory panel](tests/Demo/InventoryPanel.php) for the
+cross-page tour, [guide definition](docs/guides.md) for permissions, and
+[extended documentation](https://github.com/opensuitemod/suitemod-filament-guidance/blob/main/docs/index.md) for the released package.
 
 ![The Help Center in a stockroom panel](docs/images/help-center.png)
 
@@ -105,6 +175,11 @@ To generate both reports locally with PCOV enabled, replace the test command abo
 composer test -- --fail-on-skipped --coverage-text --coverage-clover coverage/clover.xml --coverage-html coverage/html
 ```
 
+The line coverage badge is generated from the same Clover report as the
+PHP 8.5 job. Run `php scripts/coverage-badge.php` after the coverage command
+and include the refreshed SVG if the percentage changes. Browser tests and
+documentation coverage are separate measures.
+
 For browser tests use Node.js 22 or later. The tests start their own
 loopback demo. Applications receive the bundled [Driver.js](https://driverjs.com/)
 assets and [license](resources/driver/LICENSE) through Composer. The build
@@ -122,6 +197,11 @@ Use `npm run test:browser` for a quick Chromium pass.
 The [verification workflow](.github/workflows/verify.yml) checks PHPUnit
 discovery with Suitemod PHP Quality and tests PHP 8.5 and 8.6. Notification
 tests use in-memory SQLite. See the [changelog](CHANGELOG.md) for changes.
+
+To refresh the walkthrough, start `composer demo` in a separate terminal
+and run `node scripts/record-demo.mjs` with Chromium and FFmpeg installed.
+It records the loopback panel and replaces the PNG, GIF and MP4 demo files.
+Set `DEMO_PORT` if the demo uses another port.
 
 ## License
 

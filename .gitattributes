@@ -11,3 +11,7 @@
 /playwright.config.mjs export-ignore
 /scripts/copy-driver.mjs export-ignore
 /resources/driver/* linguist-vendored
+/scripts/record-demo.mjs export-ignore
+/scripts/coverage-badge.php export-ignore
+/docs/images/stockroom.gif export-ignore
+/docs/images/stockroom.mp4 export-ignore

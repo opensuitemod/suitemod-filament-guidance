@@ -17,4 +17,4 @@ For example, **two packs of 12** and **three loose units** give a count of **27*
 
 ## If the numbers differ
 
-Ask a colleague to recount the shelf. Check the last transfer before requesting an adjustment.
+Ask a colleague to recount the shelf. Check the [last transfer](?guide=movements) before requesting an adjustment.

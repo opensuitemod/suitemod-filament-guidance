@@ -17,6 +17,18 @@ Enter a quantity, open the page's help button, then press Escape. Your
 quantity should still be there. This development panel signs in a fictional
 user automatically. Keep it on loopback.
 
+## Install the release
+
+In the host application, run
+
+```sh
+composer require opensuitemod/suitemod-filament-guidance:^1.0
+php artisan filament:assets
+```
+
+Continue with [plugin registration](#register-the-plugin). Use the following
+alternative if you want to work on the package itself.
+
 ## Install from source
 
 Place the `suitemod-filament-guidance` checkout on `main` beside your host.

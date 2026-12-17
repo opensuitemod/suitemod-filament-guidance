@@ -40,6 +40,7 @@ final class InventoryPanel extends PanelProvider implements DocumentationProvide
     {
         return $panel->default()->id('inventory')->path('inventory')
             ->brandName('Stockroom')
+            ->topNavigation()
             ->colors(['primary' => array_replace(Color::Teal, [600 => Color::Teal[700]])])
             ->middleware(['web'])
             ->bootUsing(static function (): void {
@@ -93,6 +94,19 @@ final class InventoryPanel extends PanelProvider implements DocumentationProvide
                 summary: 'Search by stock code or barcode.',
                 audiences: ['Stockroom staff'], permissions: [], contextRoutes: [],
                 actionRoute: null, actionLabel: '', checklist: [], contentPath: __DIR__.'/scan.md',
+            ),
+            new DocumentationGuide(
+                slug: 'movements', title: 'Trace a transfer', category: 'Reconciliation',
+                summary: 'Check the direction of a transfer and its effect on the balance.',
+                audiences: ['Stockroom staff'], permissions: [], contextRoutes: [],
+                actionRoute: 'filament.inventory.pages.count-sheet', actionLabel: 'View recent movements',
+                checklist: ['Match the reference', 'Verify the balance'], contentPath: __DIR__.'/movements.md',
+            ),
+            new DocumentationGuide(
+                slug: 'recount', title: 'Request a recount', category: 'Reconciliation',
+                summary: 'Record a discrepancy and hand it to a second counter.',
+                audiences: ['Stockroom staff'], permissions: [], contextRoutes: [],
+                actionRoute: null, actionLabel: '', checklist: [], contentPath: __DIR__.'/recount.md',
             ),
         ];
     }
