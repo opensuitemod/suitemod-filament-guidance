@@ -11,10 +11,6 @@ Publish release notes by module and check for missing instructions in CI.
 
 [Install](#install) · [Try the demo](#try-the-demo) · [Documentation](docs/index.md) · [Examples](#examples)
 
-![Stockroom walkthrough from opening Help to reviewing a three-roll difference](docs/images/stockroom.gif)
-
-[Open the video](https://github.com/opensuitemod/suitemod-filament-guidance/blob/main/docs/images/stockroom.mp4) · [View a full-size screenshot](docs/images/guide-drawer.png)
-
 ## Capabilities
 
 | Feature | What you can do |
@@ -22,7 +18,7 @@ Publish release notes by module and check for missing instructions in CI.
 | [Contextual help](docs/guides.md) | Match a guide to a named route. Dock it beside a form or open it as a dialog on small screens. |
 | [Field highlights](docs/guides.md#guide-users-through-a-page) | Point out a field, column or action from a guide and return to the same place in the article. |
 | [Interactive tours](docs/guides.md#guide-users-through-a-page) | Walk through tabs, modals, wizard steps and pages. Pause and resume without clearing edits. |
-| [Input checks](docs/guides.md#follow-a-user-action) | Wait for a valid quantity or a user action before moving on. |
+| [Input checks](docs/guides.md#follow-a-user-action) | Wait for valid input or a user action before moving on. |
 | [Help Center](docs/guides.md#search-and-navigation) | Search guides and check off tasks. A reader can return to their checklist after a reload. |
 | [Access rules](docs/guides.md#enforce-visibility) | Choose visible content by panel, tenant and reader. Recheck access when someone follows a bookmark. |
 | [Guide generation](docs/coverage.md) | Create the Markdown file and PHP provider for a page with `php artisan make:guide`. |
@@ -35,6 +31,16 @@ Publish release notes by module and check for missing instructions in CI.
 No other Suitemod packages or hosted documentation service are required.
 The [interface](docs/index.md#language-and-appearance) supports dark mode,
 English and Spanish. Your application supplies the guides and their translations.
+
+## Help and tours in action
+
+The demo uses a fictional stockroom app built with Filament. The app supplies
+the stock count form. Guidance opens the guide beside it, highlights the
+quantity field and waits for a valid entry before the tour continues.
+
+![A user opens Help beside a form, follows the tour to the quantity field and reviews the result without losing their edits.](docs/images/stockroom.gif)
+
+[Open the video](https://github.com/opensuitemod/suitemod-filament-guidance/blob/main/docs/images/stockroom.mp4) · [View a full-size screenshot](docs/images/guide-drawer.png)
 
 ## Install
 

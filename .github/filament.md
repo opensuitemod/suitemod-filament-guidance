@@ -1,11 +1,8 @@
 # Guidance for Filament 5
 
 Give users help beside the form they’re editing. Write the instructions in
-Markdown, connect them to a page and choose which panel users can read them.
-
-![Guided inventory count from Help through review](https://raw.githubusercontent.com/opensuitemod/suitemod-filament-guidance/main/docs/images/stockroom.gif)
-
-[Watch the walkthrough](https://github.com/opensuitemod/suitemod-filament-guidance/blob/main/docs/images/stockroom.mp4) · [Try the local demo](https://github.com/opensuitemod/suitemod-filament-guidance#try-the-demo) · [Read the manual](https://github.com/opensuitemod/suitemod-filament-guidance/blob/main/docs/index.md)
+Markdown, connect them to a page and choose who can read them. Add
+interactive tours, searchable guides, checklists and release notes to your panel.
 
 ## Features
 
@@ -23,6 +20,16 @@ Markdown, connect them to a page and choose which panel users can read them.
 
 English and Spanish interface labels, dark mode and locally served tour assets
 are included. The plugin works independently of other Suitemod packages.
+
+## Help and tours in action
+
+The demo uses a fictional stockroom app built with Filament. The app supplies
+the stock count form. Guidance opens the guide beside it, highlights the
+quantity field and waits for a valid entry before the tour continues.
+
+![A user opens Help beside a form, follows the tour to the quantity field and reviews the result without losing their edits.](https://raw.githubusercontent.com/opensuitemod/suitemod-filament-guidance/main/docs/images/stockroom.gif)
+
+[Watch the walkthrough](https://github.com/opensuitemod/suitemod-filament-guidance/blob/main/docs/images/stockroom.mp4) · [Try the local demo](https://github.com/opensuitemod/suitemod-filament-guidance#try-the-demo) · [Read the manual](https://github.com/opensuitemod/suitemod-filament-guidance/blob/main/docs/index.md)
 
 ## Install
 
